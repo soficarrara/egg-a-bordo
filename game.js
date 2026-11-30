@@ -44,7 +44,6 @@ let moedasTotais = 0;
 let trechoAtual = 1;
 let indiceDica = 0;
 
-// Sistema de veículos (Carro, Caminhão, Ônibus)
 let veiculoAtual = "carroca";
 let veiculosDesbloqueados = { carroca: true, carro: false, caminhao: false, onibus: false };
 
@@ -104,7 +103,6 @@ function gerarPista() {
         superado: false
       });
 
-      // Gelo
       if (i % 2 === 0) {
         elementosPista.push({
           x: posX - 120,
@@ -115,7 +113,6 @@ function gerarPista() {
         });
       }
 
-      // Moeda de ouro
       elementosPista.push({
         x: posX - 60,
         tipo: "moeda",
@@ -168,7 +165,7 @@ function iniciarJogo() {
   gerarPista();
   atualizarPainel();
 
-  mensagemDica.innerHTML = "<strong>Egg a Bordo:</strong> Guie o veículo rosa pelas montanhas e colete moedas!";
+  mensagemDica.innerHTML = "<strong>Egg a Bordo:</strong> Guie o veículo pelas montanhas e colete moedas!";
   telaSobreposta.classList.add("escondido");
   notificarAlturaPortal();
 
@@ -179,40 +176,45 @@ function montarMenuLoja() {
   tituloSobreposto.textContent = "Egg a Bordo";
   
   descricaoSobreposta.innerHTML = `
-    <div style="margin-bottom: 8px;">Moedas disponíveis: <strong style="color: #facc15;">🪙 ${moedasTotais}</strong></div>
-    <div style="font-size: 0.9rem; margin-bottom: 12px;">Escolha seu veículo para a viagem:</div>
-    <div style="display: flex; gap: 8px; justify-content: center; flex-wrap: wrap;">
-      <button onclick="mudarVeiculo('carroca')" class="botao-principal" style="padding:8px 12px; font-size:0.85rem; background:${veiculoAtual==='carroca'?'#db2777':'#52525b'}">Carroça (Grátis)</button>
-      <button onclick="comprarVeiculo('carro', 30)" class="botao-principal" style="padding:8px 12px; font-size:0.85rem; background:${veiculosDesbloqueados.carro?(veiculoAtual==='carro'?'#db2777':'#52525b'):'#3f3f46'}">Carro (🪙30)</button>
-      <button onclick="comprarVeiculo('caminhao', 60)" class="botao-principal" style="padding:8px 12px; font-size:0.85rem; background:${veiculosDesbloqueados.caminhao?(veiculoAtual==='caminhao'?'#db2777':'#52525b'):'#3f3f46'}">Caminhão (🪙60)</button>
-      <button onclick="comprarVeiculo('onibus', 100)" class="botao-principal" style="padding:8px 12px; font-size:0.85rem; background:${veiculosDesbloqueados.onibus?(veiculoAtual==='onibus'?'#db2777':'#52525b'):'#3f3f46'}">Ônibus (🪙100)</button>
+    <div style="margin-bottom: 6px;">Moedas disponíveis: <strong style="color: #facc15;">🪙 ${moedasTotais}</strong></div>
+    <div style="font-size: 0.85rem; margin-bottom: 10px;">Escolha seu veículo para a viagem:</div>
+    <div id="botoes-loja" style="display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; margin-bottom: 8px;">
+      <button data-veiculo="carroca" class="btn-veiculo" style="padding:6px 10px; font-size:0.8rem; border-radius:8px; border:none; cursor:pointer; background:${veiculoAtual==='carroca'?'#db2777':'#52525b'}; color:#fff;">Carroça</button>
+      <button data-veiculo="carro" class="btn-veiculo" style="padding:6px 10px; font-size:0.8rem; border-radius:8px; border:none; cursor:pointer; background:${veiculosDesbloqueados.carro?(veiculoAtual==='carro'?'#db2777':'#52525b'):'#3f3f46'}; color:#fff;">Carro (🪙30)</button>
+      <button data-veiculo="caminhao" class="btn-veiculo" style="padding:6px 10px; font-size:0.8rem; border-radius:8px; border:none; cursor:pointer; background:${veiculosDesbloqueados.caminhao?(veiculoAtual==='caminhao'?'#db2777':'#52525b'):'#3f3f46'}; color:#fff;">Caminhão (🪙60)</button>
+      <button data-veiculo="onibus" class="btn-veiculo" style="padding:6px 10px; font-size:0.8rem; border-radius:8px; border:none; cursor:pointer; background:${veiculosDesbloqueados.onibus?(veiculoAtual==='onibus'?'#db2777':'#52525b'):'#3f3f46'}; color:#fff;">Ônibus (🪙100)</button>
     </div>
   `;
+
+  // Adiciona eventos limpos nos botões da loja
+  setTimeout(() => {
+    const botoesLoja = document.querySelectorAll(".btn-veiculo");
+    botoesLoja.forEach(btn => {
+      btn.addEventListener("click", () => {
+        const v = btn.getAttribute("data-veiculo");
+        const custos = { carro: 30, caminhao: 60, onibus: 100 };
+        
+        if (veiculosDesbloqueados[v]) {
+          veiculoAtual = v;
+          try { localStorage.setItem("egg_a_bordo_veiculo_atual", v); } catch(e){}
+          montarMenuLoja();
+        } else if (moedasTotais >= custos[v]) {
+          moedasTotais -= custos[v];
+          veiculosDesbloqueados[v] = true;
+          veiculoAtual = v;
+          try {
+            localStorage.setItem("egg_a_bordo_moedas", String(moedasTotais));
+            localStorage.setItem("egg_a_bordo_veiculos", JSON.stringify(veiculosDesbloqueados));
+            localStorage.setItem("egg_a_bordo_veiculo_atual", v);
+          } catch(e){}
+          montarMenuLoja();
+        } else {
+          alert("Você precisa de mais moedas para comprar este veículo!");
+        }
+      });
+    });
+  }, 50);
 }
-
-window.mudarVeiculo = function(v) {
-  if (veiculosDesbloqueados[v]) {
-    veiculoAtual = v;
-    try { localStorage.setItem("egg_a_bordo_veiculo_atual", v); } catch(e){}
-    montarMenuLoja();
-  }
-};
-
-window.comprarVeiculo = function(v, custo) {
-  if (veiculosDesbloqueados[v]) {
-    mudarVeiculo(v);
-  } else if (moedasTotais >= custo) {
-    moedasTotais -= custo;
-    veiculosDesbloqueados[v] = true;
-    try {
-      localStorage.setItem("egg_a_bordo_moedas", String(moedasTotais));
-      localStorage.setItem("egg_a_bordo_veiculos", JSON.stringify(veiculosDesbloqueados));
-    } catch(e){}
-    mudarVeiculo(v);
-  } else {
-    alert("Você precisa de mais moedas para comprar este veículo!");
-  }
-};
 
 function finalizarJogo(venceu) {
   jogando = false;
@@ -490,7 +492,6 @@ function desenhar() {
   ctx.translate(carrocaTelaX, carrocaTelaY);
   ctx.rotate(angulo);
 
-  // Desenha o veículo escolhido (Carroça, Carro, Caminhão ou Ônibus)
   if (veiculoAtual === "carro") {
     ctx.fillStyle = "#ec4899";
     ctx.fillRect(-35, -24, 70, 22);
@@ -505,7 +506,6 @@ function desenhar() {
     ctx.fillStyle = "#f472b6";
     ctx.fillRect(-50, -30, 100, 28);
   } else {
-    // Carroça padrão rosa
     ctx.fillStyle = "#db2777";
     ctx.fillRect(-32, -20, 64, 18);
     ctx.strokeStyle = "#831843";
@@ -513,7 +513,6 @@ function desenhar() {
     ctx.strokeRect(-32, -20, 64, 18);
   }
 
-  // Ovo e escudo
   ctx.save();
   ctx.translate(0, veiculoAtual === "onibus" ? -30 : -22);
   ctx.rotate(inclinacaoOvo * 0.55);
@@ -537,7 +536,6 @@ function desenhar() {
   }
   ctx.restore();
 
-  // Rodas
   ctx.fillStyle = "#27272a";
   ctx.beginPath();
   ctx.arc(-20, 4, 10, 0, Math.PI * 2);
@@ -556,7 +554,10 @@ function loopPrincipal(tempoAtual) {
   if (jogando) requestAnimationFrame(loopPrincipal);
 }
 
-botaoIniciar.addEventListener("click", iniciarJogo);
+// Vincula o botão de iniciar corretamente
+botaoIniciar.addEventListener("click", () => {
+  iniciarJogo();
+});
 
 function configurarBotaoControle(botao, aoPressionar, aoSoltar) {
   botao.addEventListener("pointerdown", (e) => { e.preventDefault(); botao.classList.add("pressionado"); aoPressionar(); });
