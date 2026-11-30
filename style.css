@@ -1,4 +1,3 @@
-/* Variáveis de cores para o tema rosa e escuro */
 :root {
   --cor-fundo: #fdf2f8;
   --cor-cartao: #ffffff;
@@ -14,7 +13,6 @@
   --cor-moeda: #eab308;
 }
 
-/* Tema escuro ativado pelo portal ou preferência do sistema */
 body.tema-escuro {
   --cor-fundo: #18181b;
   --cor-cartao: #27272a;
@@ -161,7 +159,7 @@ canvas {
 .sobreposicao {
   position: absolute;
   inset: 0;
-  background-color: rgba(24, 24, 27, 0.9);
+  background-color: rgba(24, 24, 27, 0.92);
   color: #ffffff;
   display: flex;
   flex-direction: column;
@@ -169,7 +167,7 @@ canvas {
   align-items: center;
   text-align: center;
   padding: 20px;
-  gap: 14px;
+  gap: 12px;
 }
 
 .sobreposicao.escondido {
@@ -182,9 +180,9 @@ canvas {
 }
 
 .sobreposicao p {
-  max-width: 540px;
+  max-width: 560px;
   line-height: 1.4;
-  font-size: 1rem;
+  font-size: 0.95rem;
 }
 
 .controles {

@@ -27,15 +27,19 @@ const dicasEducativas = [
 ];
 
 const totalTrechos = 10;
-const tamanhoTrecho = 900;
+const tamanhoTrecho = 950;
 
 let jogando = false;
 let tempoInicio = 0;
 let ultimoTempo = 0;
 let distancia = 0;
-let velocidade = 140;
+let velocidade = 130;
 let equilibrio = 100;
-let inclinacaoOvo = 0;
+
+// Física do ovo (oscilação tipo pêndulo dentro da carroça)
+let anguloOvo = 0;
+let velocidadeAngularOvo = 0;
+
 let tempoGelo = 0;
 let pontos = 0;
 let recorde = 0;
@@ -74,9 +78,9 @@ try {
 function gerarFlores() {
   floresCenario = [];
   const coresFlores = ["#db2777", "#f43f5e", "#f59e0b", "#a855f7", "#ffffff"];
-  for (let i = 0; i < 45; i++) {
+  for (let i = 0; i < 50; i++) {
     floresCenario.push({
-      x: i * 220 + Math.random() * 120,
+      x: i * 200 + Math.random() * 100,
       cor: coresFlores[i % coresFlores.length],
       tamanho: 5 + (i % 3) * 2
     });
@@ -87,25 +91,25 @@ function gerarPista() {
   elementosPista = [];
   for (let t = 1; t <= totalTrechos; t++) {
     const inicioTrecho = (t - 1) * tamanhoTrecho + 450;
-    const quantidadeObstaculos = 2 + Math.floor(t / 3);
-    const espaco = (tamanhoTrecho - 200) / quantidadeObstaculos;
+    const quantidadeObstaculos = 3 + Math.floor(t / 3);
+    const espaco = (tamanhoTrecho - 180) / quantidadeObstaculos;
 
     for (let i = 0; i < quantidadeObstaculos; i++) {
       const posX = inicioTrecho + i * espaco;
-      const tipos = ["quebra-mola", "buraco", "montanha"];
-      const tipoEscolhido = tipos[(t + i) % tipos.length];
+      const tipos = ["montanha", "quebra-mola", "buraco", "montanha"];
+      const tipoEscolhido = tipos[(t * 3 + i) % tipos.length];
 
       elementosPista.push({
         x: posX,
         tipo: tipoEscolhido,
-        largura: tipoEscolhido === "montanha" ? 130 : 65,
-        altura: tipoEscolhido === "montanha" ? 42 : 18,
+        largura: tipoEscolhido === "montanha" ? 160 : 70,
+        altura: tipoEscolhido === "montanha" ? 65 : 22,
         superado: false
       });
 
       if (i % 2 === 0) {
         elementosPista.push({
-          x: posX - 120,
+          x: posX - 110,
           tipo: "gelo",
           largura: 28,
           altura: 28,
@@ -114,7 +118,7 @@ function gerarPista() {
       }
 
       elementosPista.push({
-        x: posX - 60,
+        x: posX - 55,
         tipo: "moeda",
         largura: 24,
         altura: 24,
@@ -124,9 +128,10 @@ function gerarPista() {
   }
 }
 
+// Terreno com montanhas maiores e mais expressivas
 function alturaChao(x) {
-  const base = 290;
-  const ondaMontanha = Math.sin(x * 0.004) * 14;
+  const base = 280;
+  const ondaMontanha = Math.sin(x * 0.0035) * 28;
   let extra = 0;
 
   for (let i = 0; i < elementosPista.length; i++) {
@@ -139,9 +144,9 @@ function alturaChao(x) {
 
     if (dist < metade) {
       const fator = Math.cos((dist / metade) * (Math.PI / 2));
-      if (item.tipo === "quebra-mola") extra -= fator * 18;
-      else if (item.tipo === "buraco") extra += fator * 22;
-      else if (item.tipo === "montanha") extra -= fator * 44;
+      if (item.tipo === "quebra-mola") extra -= fator * 24;
+      else if (item.tipo === "buraco") extra += fator * 28;
+      else if (item.tipo === "montanha") extra -= fator * 75; // Montanha grande e desafiadora
     }
   }
   return base + ondaMontanha + extra;
@@ -152,9 +157,10 @@ function iniciarJogo() {
   tempoInicio = performance.now();
   ultimoTempo = tempoInicio;
   distancia = 0;
-  velocidade = 150;
+  velocidade = 130;
   equilibrio = 100;
-  inclinacaoOvo = 0;
+  anguloOvo = 0;
+  velocidadeAngularOvo = 0;
   tempoGelo = 0;
   pontos = 0;
   moedas = 0;
@@ -165,7 +171,7 @@ function iniciarJogo() {
   gerarPista();
   atualizarPainel();
 
-  mensagemDica.innerHTML = "<strong>Egg a Bordo:</strong> Guie o veículo pelas montanhas e colete moedas!";
+  mensagemDica.innerHTML = "<strong>Egg a Bordo:</strong> Conquiste as montanhas grandes e colete moedas!";
   telaSobreposta.classList.add("escondido");
   notificarAlturaPortal();
 
@@ -177,7 +183,7 @@ function montarMenuLoja() {
   
   descricaoSobreposta.innerHTML = `
     <div style="margin-bottom: 6px;">Moedas disponíveis: <strong style="color: #facc15;">🪙 ${moedasTotais}</strong></div>
-    <div style="font-size: 0.85rem; margin-bottom: 10px;">Escolha seu veículo para a viagem:</div>
+    <div style="font-size: 0.85rem; margin-bottom: 10px;">Escolha seu veículo para encarar as montanhas:</div>
     <div id="botoes-loja" style="display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; margin-bottom: 8px;">
       <button data-veiculo="carroca" class="btn-veiculo" style="padding:6px 10px; font-size:0.8rem; border-radius:8px; border:none; cursor:pointer; background:${veiculoAtual==='carroca'?'#db2777':'#52525b'}; color:#fff;">Carroça</button>
       <button data-veiculo="carro" class="btn-veiculo" style="padding:6px 10px; font-size:0.8rem; border-radius:8px; border:none; cursor:pointer; background:${veiculosDesbloqueados.carro?(veiculoAtual==='carro'?'#db2777':'#52525b'):'#3f3f46'}; color:#fff;">Carro (🪙30)</button>
@@ -186,7 +192,6 @@ function montarMenuLoja() {
     </div>
   `;
 
-  // Adiciona eventos limpos nos botões da loja
   setTimeout(() => {
     const botoesLoja = document.querySelectorAll(".btn-veiculo");
     botoesLoja.forEach(btn => {
@@ -243,7 +248,7 @@ function finalizarJogo(venceu) {
   } else {
     tituloSobreposto.textContent = "Ops! O ovo perdeu o equilíbrio!";
     descricaoSobreposta.innerHTML = `Você fez <strong>${pontosFinais} pontos</strong> e guardou <strong>🪙 ${moedas} moedas</strong>.`;
-    mensagemDica.innerHTML = "<strong>Dica:</strong> Use o freio nos quebra-molas e buracos!";
+    mensagemDica.innerHTML = "<strong>Dica:</strong> Use o freio nas subidas e descidas íngremes!";
   }
 
   botaoIniciar.textContent = "Jogar Novamente";
@@ -284,13 +289,13 @@ function atualizarPainel() {
 }
 
 function atualizar(dt) {
-  const velocidadeMinima = 110 + trechoAtual * 10;
-  const velocidadeMaxima = 320 + trechoAtual * 15;
+  const velocidadeMinima = 100 + trechoAtual * 8;
+  const velocidadeMaxima = 300 + trechoAtual * 12;
 
-  if (acelerando) velocidade += 240 * dt;
-  else if (freando) velocidade -= 320 * dt;
+  if (acelerando) velocidade += 220 * dt;
+  else if (freando) velocidade -= 280 * dt;
   else {
-    const cruzeiro = 160 + trechoAtual * 12;
+    const cruzeiro = 150 + trechoAtual * 10;
     velocidade += (cruzeiro - velocidade) * 1.5 * dt;
   }
 
@@ -302,7 +307,7 @@ function atualizar(dt) {
   if (novoTrecho > trechoAtual) {
     trechoAtual = novoTrecho;
     pontos += 50;
-    mensagemDica.innerHTML = `<strong>Trecho ${trechoAtual}!</strong> A estrada ficou mais rápida.`;
+    mensagemDica.innerHTML = `<strong>Trecho ${trechoAtual}!</strong> As montanhas estão mais intensas.`;
   }
 
   if (distancia >= totalTrechos * tamanhoTrecho) {
@@ -317,6 +322,14 @@ function atualizar(dt) {
   const yTraseira = alturaChao(posCarrocaX - 24);
   const yDianteira = alturaChao(posCarrocaX + 24);
   const inclinacaoPista = (yDianteira - yTraseira) / 48;
+
+  // Física realista do ovo balançando dentro do carrinho (Pêndulo)
+  const aceleracaoCarroca = (acelerando ? 1 : 0) - (freando ? 1 : 0);
+  const forcaRestauradora = -anguloOvo * 18 - velocidadeAngularOvo * 3.5;
+  const forcaInclinacao = -inclinacaoPista * 12 - aceleracaoCarroca * 4;
+  
+  velocidadeAngularOvo += (forcaRestauradora + forcaInclinacao) * dt;
+  anguloOvo += velocidadeAngularOvo * dt;
 
   for (let i = 0; i < elementosPista.length; i++) {
     const item = elementosPista[i];
@@ -348,23 +361,17 @@ function atualizar(dt) {
     }
   }
 
-  const passandoObstaculo = Math.abs(inclinacaoPista) > 0.22;
-
   if (tempoGelo > 0) {
     equilibrio = Math.min(100, equilibrio + 18 * dt);
-    inclinacaoOvo *= 0.85;
-  } else if (passandoObstaculo) {
-    if (velocidade > 175) {
-      const impacto = (velocidade - 165) * Math.abs(inclinacaoPista) * 1.45;
-      equilibrio -= impacto * dt;
-      inclinacaoOvo = inclinacaoPista * 1.6;
-    } else {
-      equilibrio -= 8 * dt;
-      inclinacaoOvo = inclinacaoPista * 0.8;
-    }
+    anguloOvo *= 0.8;
   } else {
-    equilibrio = Math.min(100, equilibrio + 10 * dt);
-    inclinacaoOvo += (inclinacaoPista - inclinacaoOvo) * 6 * dt;
+    // Se o ovo balançar muito para os lados, o equilíbrio diminui
+    const desvio = Math.abs(anguloOvo);
+    if (desvio > 0.4) {
+      equilibrio -= (desvio - 0.4) * 35 * dt;
+    } else {
+      equilibrio = Math.min(100, equilibrio + 8 * dt);
+    }
   }
 
   if (equilibrio <= 0) {
@@ -388,12 +395,13 @@ function desenhar() {
   ctx.arc(690, 65, 32, 0, Math.PI * 2);
   ctx.fill();
 
+  // Montanhas grandes ao fundo
   ctx.fillStyle = escuro ? "#27272a" : "#f9a8d4";
   ctx.beginPath();
   ctx.moveTo(0, 290);
-  for (let x = 0; x <= tela.width; x += 40) {
+  for (let x = 0; x <= tela.width; x += 35) {
     const deslocamento = prefereMenosAnimacao ? 0 : distancia * 0.15;
-    const yMontanha = 175 + Math.sin((x + deslocamento) * 0.008) * 45;
+    const yMontanha = 150 + Math.sin((x + deslocamento) * 0.006) * 65;
     ctx.lineTo(x, yMontanha);
   }
   ctx.lineTo(tela.width, 360);
@@ -401,6 +409,7 @@ function desenhar() {
   ctx.closePath();
   ctx.fill();
 
+  // Estrada de grama com montanhas maiores
   ctx.fillStyle = escuro ? "#047857" : "#34d399";
   ctx.beginPath();
   ctx.moveTo(0, 360);
@@ -486,11 +495,11 @@ function desenhar() {
   const carrocaTelaX = 160;
   const mundoX = distancia + carrocaTelaX;
   const carrocaTelaY = alturaChao(mundoX) - 14;
-  const angulo = Math.atan2(alturaChao(mundoX + 20) - alturaChao(mundoX - 20), 40);
+  const anguloPista = Math.atan2(alturaChao(mundoX + 20) - alturaChao(mundoX - 20), 40);
 
   ctx.save();
   ctx.translate(carrocaTelaX, carrocaTelaY);
-  ctx.rotate(angulo);
+  ctx.rotate(anguloPista);
 
   if (veiculoAtual === "carro") {
     ctx.fillStyle = "#ec4899";
@@ -513,9 +522,10 @@ function desenhar() {
     ctx.strokeRect(-32, -20, 64, 18);
   }
 
+  // Ovo balançando de forma independente com a física de pêndulo
   ctx.save();
   ctx.translate(0, veiculoAtual === "onibus" ? -30 : -22);
-  ctx.rotate(inclinacaoOvo * 0.55);
+  ctx.rotate(anguloOvo);
 
   ctx.fillStyle = "#fef3c7";
   ctx.strokeStyle = "#d97706";
@@ -554,7 +564,6 @@ function loopPrincipal(tempoAtual) {
   if (jogando) requestAnimationFrame(loopPrincipal);
 }
 
-// Vincula o botão de iniciar corretamente
 botaoIniciar.addEventListener("click", () => {
   iniciarJogo();
 });
