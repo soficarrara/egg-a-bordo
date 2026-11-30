@@ -1,31 +1,33 @@
-/* Variáveis de cores para o tema claro (padrão) e tema escuro */
+/* Variáveis de cores para o tema rosa e escuro */
 :root {
-  --cor-fundo: #f0fdf4;
+  --cor-fundo: #fdf2f8;
   --cor-cartao: #ffffff;
-  --cor-texto: #1e293b;
-  --cor-borda: #bbf7d0;
-  --cor-primaria: #16a34a;
-  --cor-primaria-hover: #15803d;
-  --cor-frear: #ea580c;
+  --cor-texto: #831843;
+  --cor-borda: #fbcfe8;
+  --cor-primaria: #db2777;
+  --cor-primaria-hover: #be185d;
+  --cor-frear: #f97316;
   --cor-acelerar: #0284c7;
-  --cor-dica-fundo: #fef9c3;
-  --cor-dica-borda: #fde047;
+  --cor-dica-fundo: #fce7f3;
+  --cor-dica-borda: #f472b6;
   --cor-gelo: #0ea5e9;
+  --cor-moeda: #eab308;
 }
 
 /* Tema escuro ativado pelo portal ou preferência do sistema */
 body.tema-escuro {
-  --cor-fundo: #0f172a;
-  --cor-cartao: #1e293b;
-  --cor-texto: #f1f5f9;
-  --cor-borda: #334155;
-  --cor-primaria: #22c55e;
-  --cor-primaria-hover: #16a34a;
-  --cor-frear: #f97316;
+  --cor-fundo: #18181b;
+  --cor-cartao: #27272a;
+  --cor-texto: #f472b6;
+  --cor-borda: #52525b;
+  --cor-primaria: #ec4899;
+  --cor-primaria-hover: #db2777;
+  --cor-frear: #fb923c;
   --cor-acelerar: #38bdf8;
-  --cor-dica-fundo: #334155;
-  --cor-dica-borda: #64748b;
+  --cor-dica-fundo: #3f3f46;
+  --cor-dica-borda: #71717a;
   --cor-gelo: #38bdf8;
+  --cor-moeda: #facc15;
 }
 
 * {
@@ -112,7 +114,7 @@ body {
 .preenchimento-equilibrio {
   width: 100%;
   height: 100%;
-  background-color: #22c55e;
+  background-color: #ec4899;
   transition: width 0.1s linear, background-color 0.2s;
 }
 
@@ -143,7 +145,7 @@ canvas {
   display: block;
   width: 100%;
   height: auto;
-  background-color: #bae6fd;
+  background-color: #fbcfe8;
 }
 
 .caixa-dica {
@@ -159,7 +161,7 @@ canvas {
 .sobreposicao {
   position: absolute;
   inset: 0;
-  background-color: rgba(15, 23, 42, 0.85);
+  background-color: rgba(24, 24, 27, 0.9);
   color: #ffffff;
   display: flex;
   flex-direction: column;
@@ -176,7 +178,7 @@ canvas {
 
 .sobreposicao h2 {
   font-size: 1.6rem;
-  color: #fde047;
+  color: #f472b6;
 }
 
 .sobreposicao p {
@@ -191,7 +193,6 @@ canvas {
   gap: 12px;
 }
 
-/* Botões com altura mínima de 52px (acima dos 44px exigidos para celular) */
 .botao-principal,
 .botao-acao {
   min-height: 52px;
@@ -229,7 +230,6 @@ canvas {
   filter: brightness(0.9);
 }
 
-/* Respeita a preferência do usuário por menos animação */
 @media (prefers-reduced-motion: reduce) {
   * {
     transition: none !important;

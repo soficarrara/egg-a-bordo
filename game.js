@@ -16,60 +16,65 @@ const botaoIniciar = document.getElementById("botao-iniciar");
 const botaoFrear = document.getElementById("botao-frear");
 const botaoAcelerar = document.getElementById("botao-acelerar");
 
-// Verifica se o usuário prefere menos animação no computador ou celular
 const prefereMenosAnimacao = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-// Dicas educativas de Educação Digital (senhas e proteção de dados)
 const dicasEducativas = [
-  "Escudo de Gelo ativado! Senhas fortes misturam letras, números e símbolos para proteger sua conta.",
-  "Boa! Nunca compartilhe sua senha com amigos ou estranhos, mesmo em jogos online.",
-  "Gelo coletado! Ativar a verificação em duas etapas protege seu perfil como um escudo extra.",
-  "Excelente! Não envie seu endereço, telefone ou escola em chats públicos na internet.",
-  "Escudo ativo! Evite usar datas de nascimento ou '123456' como senha: elas são fáceis de descobrir.",
-  "Muito bem! Antes de postar uma foto, pense se ela mostra dados pessoais ou documentos.",
-  "Proteção máxima! Use senhas diferentes para cada site ou aplicativo que você utiliza.",
-  "Ótimo reflexo! Sempre saia da sua conta (fazer logout) ao usar computadores compartilhados na escola."
+  "Escudo de Gelo ativado! Senhas fortes misturam letras, números e símbolos.",
+  "Boa! Nunca compartilhe sua senha com amigos ou em chats públicos.",
+  "Gelo coletado! A verificação em duas etapas protege seu perfil como um escudo extra.",
+  "Excelente! Evite usar datas de nascimento ou sequências óbvias como '123456'.",
+  "Proteção máxima! Use senhas diferentes para cada site ou aplicativo."
 ];
 
-// Lista de 10 trechos com dificuldade crescente (obstáculos e escudos de gelo)
 const totalTrechos = 10;
-const tamanhoTrecho = 900; // Distância em pixels de cada trecho
+const tamanhoTrecho = 900;
 
-// Variáveis principais do jogo
 let jogando = false;
 let tempoInicio = 0;
 let ultimoTempo = 0;
 let distancia = 0;
 let velocidade = 140;
-let equilibrio = 100; // De 0 a 100 (se chegar a 0, o ovo cai)
+let equilibrio = 100;
 let inclinacaoOvo = 0;
-let tempoGelo = 0; // Tempo restante do escudo de gelo em segundos
+let tempoGelo = 0;
 let pontos = 0;
 let recorde = 0;
+let moedas = 0;
+let moedasTotais = 0;
 let trechoAtual = 1;
 let indiceDica = 0;
 
-// Estado dos controles
+// Sistema de veículos (Carro, Caminhão, Ônibus)
+let veiculoAtual = "carroca";
+let veiculosDesbloqueados = { carroca: true, carro: false, caminhao: false, onibus: false };
+
 let acelerando = false;
 let freando = false;
 
-// Objetos da pista (obstáculos e itens de gelo)
 let elementosPista = [];
 let floresCenario = [];
 
-// Carrega recorde salvo no navegador (se existir)
+// Carrega dados salvos no navegador
 try {
-  const salvo = localStorage.getItem("egg_a_bordo_recorde");
-  if (salvo) recorde = Number(salvo) || 0;
+  const salvoRec = localStorage.getItem("egg_a_bordo_recorde");
+  if (salvoRec) recorde = Number(salvoRec) || 0;
   textoRecorde.textContent = recorde;
+
+  const salvoMoedas = localStorage.getItem("egg_a_bordo_moedas");
+  if (salvoMoedas) moedasTotais = Number(salvoMoedas) || 0;
+
+  const salvoVeiculos = localStorage.getItem("egg_a_bordo_veiculos");
+  if (salvoVeiculos) veiculosDesbloqueados = JSON.parse(salvoVeiculos);
+
+  const salvoAtual = localStorage.getItem("egg_a_bordo_veiculo_atual");
+  if (salvoAtual) veiculoAtual = salvoAtual;
 } catch (erro) {
-  // Ignora se o navegador bloquear armazenamento local
+  // Ignora se bloqueado
 }
 
-// Cria flores decorativas para o cenário de primavera
 function gerarFlores() {
   floresCenario = [];
-  const coresFlores = ["#f43f5e", "#facc15", "#a855f7", "#fb923c", "#ffffff"];
+  const coresFlores = ["#db2777", "#f43f5e", "#f59e0b", "#a855f7", "#ffffff"];
   for (let i = 0; i < 45; i++) {
     floresCenario.push({
       x: i * 220 + Math.random() * 120,
@@ -79,12 +84,10 @@ function gerarFlores() {
   }
 }
 
-// Gera os obstáculos (quebra-molas, buracos, montanhas) e cristais de gelo dos 10 trechos
 function gerarPista() {
   elementosPista = [];
   for (let t = 1; t <= totalTrechos; t++) {
     const inicioTrecho = (t - 1) * tamanhoTrecho + 450;
-    // A cada trecho aumenta a quantidade e o desafio
     const quantidadeObstaculos = 2 + Math.floor(t / 3);
     const espaco = (tamanhoTrecho - 200) / quantidadeObstaculos;
 
@@ -101,30 +104,37 @@ function gerarPista() {
         superado: false
       });
 
-      // Coloca um cristal de gelo antes de alguns obstáculos para ajudar o jogador
+      // Gelo
       if (i % 2 === 0) {
         elementosPista.push({
-          x: posX - 110,
+          x: posX - 120,
           tipo: "gelo",
           largura: 28,
           altura: 28,
           coletado: false
         });
       }
+
+      // Moeda de ouro
+      elementosPista.push({
+        x: posX - 60,
+        tipo: "moeda",
+        largura: 24,
+        altura: 24,
+        coletado: false
+      });
     }
   }
 }
 
-// Calcula a altura do terreno em qualquer ponto X da estrada
 function alturaChao(x) {
   const base = 290;
-  // Onda suave de montanhas ao fundo da estrada
   const ondaMontanha = Math.sin(x * 0.004) * 14;
   let extra = 0;
 
   for (let i = 0; i < elementosPista.length; i++) {
     const item = elementosPista[i];
-    if (item.tipo === "gelo") continue;
+    if (item.tipo === "gelo" || item.tipo === "moeda") continue;
 
     const centro = item.x + item.largura / 2;
     const dist = Math.abs(x - centro);
@@ -132,19 +142,14 @@ function alturaChao(x) {
 
     if (dist < metade) {
       const fator = Math.cos((dist / metade) * (Math.PI / 2));
-      if (item.tipo === "quebra-mola") {
-        extra -= fator * 18; // Sobe rápido
-      } else if (item.tipo === "buraco") {
-        extra += fator * 22; // Afunda na pista
-      } else if (item.tipo === "montanha") {
-        extra -= fator * 44; // Subida alta
-      }
+      if (item.tipo === "quebra-mola") extra -= fator * 18;
+      else if (item.tipo === "buraco") extra += fator * 22;
+      else if (item.tipo === "montanha") extra -= fator * 44;
     }
   }
   return base + ondaMontanha + extra;
 }
 
-// Inicia ou reinicia a partida
 function iniciarJogo() {
   jogando = true;
   tempoInicio = performance.now();
@@ -155,6 +160,7 @@ function iniciarJogo() {
   inclinacaoOvo = 0;
   tempoGelo = 0;
   pontos = 0;
+  moedas = 0;
   trechoAtual = 1;
   indiceDica = 0;
 
@@ -162,14 +168,52 @@ function iniciarJogo() {
   gerarPista();
   atualizarPainel();
 
-  mensagemDica.innerHTML = "<strong>Dica de Educação Digital:</strong> Proteja suas senhas e mantenha o ovo firme nos obstáculos!";
+  mensagemDica.innerHTML = "<strong>Egg a Bordo:</strong> Guie o veículo rosa pelas montanhas e colete moedas!";
   telaSobreposta.classList.add("escondido");
   notificarAlturaPortal();
 
   requestAnimationFrame(loopPrincipal);
 }
 
-// Finaliza o jogo (por queda do ovo ou por completar os 10 trechos)
+function montarMenuLoja() {
+  tituloSobreposto.textContent = "Egg a Bordo";
+  
+  descricaoSobreposta.innerHTML = `
+    <div style="margin-bottom: 8px;">Moedas disponíveis: <strong style="color: #facc15;">🪙 ${moedasTotais}</strong></div>
+    <div style="font-size: 0.9rem; margin-bottom: 12px;">Escolha seu veículo para a viagem:</div>
+    <div style="display: flex; gap: 8px; justify-content: center; flex-wrap: wrap;">
+      <button onclick="mudarVeiculo('carroca')" class="botao-principal" style="padding:8px 12px; font-size:0.85rem; background:${veiculoAtual==='carroca'?'#db2777':'#52525b'}">Carroça (Grátis)</button>
+      <button onclick="comprarVeiculo('carro', 30)" class="botao-principal" style="padding:8px 12px; font-size:0.85rem; background:${veiculosDesbloqueados.carro?(veiculoAtual==='carro'?'#db2777':'#52525b'):'#3f3f46'}">Carro (🪙30)</button>
+      <button onclick="comprarVeiculo('caminhao', 60)" class="botao-principal" style="padding:8px 12px; font-size:0.85rem; background:${veiculosDesbloqueados.caminhao?(veiculoAtual==='caminhao'?'#db2777':'#52525b'):'#3f3f46'}">Caminhão (🪙60)</button>
+      <button onclick="comprarVeiculo('onibus', 100)" class="botao-principal" style="padding:8px 12px; font-size:0.85rem; background:${veiculosDesbloqueados.onibus?(veiculoAtual==='onibus'?'#db2777':'#52525b'):'#3f3f46'}">Ônibus (🪙100)</button>
+    </div>
+  `;
+}
+
+window.mudarVeiculo = function(v) {
+  if (veiculosDesbloqueados[v]) {
+    veiculoAtual = v;
+    try { localStorage.setItem("egg_a_bordo_veiculo_atual", v); } catch(e){}
+    montarMenuLoja();
+  }
+};
+
+window.comprarVeiculo = function(v, custo) {
+  if (veiculosDesbloqueados[v]) {
+    mudarVeiculo(v);
+  } else if (moedasTotais >= custo) {
+    moedasTotais -= custo;
+    veiculosDesbloqueados[v] = true;
+    try {
+      localStorage.setItem("egg_a_bordo_moedas", String(moedasTotais));
+      localStorage.setItem("egg_a_bordo_veiculos", JSON.stringify(veiculosDesbloqueados));
+    } catch(e){}
+    mudarVeiculo(v);
+  } else {
+    alert("Você precisa de mais moedas para comprar este veículo!");
+  }
+};
+
 function finalizarJogo(venceu) {
   jogando = false;
   acelerando = false;
@@ -179,62 +223,54 @@ function finalizarJogo(venceu) {
   const maximoPontos = 2000;
   const tempoEmMs = Math.max(1000, Math.round(performance.now() - tempoInicio));
 
+  moedasTotais += moedas;
+  try {
+    localStorage.setItem("egg_a_bordo_moedas", String(moedasTotais));
+  } catch(e){}
+
   if (pontosFinais > recorde) {
     recorde = pontosFinais;
     textoRecorde.textContent = recorde;
-    try {
-      localStorage.setItem("egg_a_bordo_recorde", String(recorde));
-    } catch (erro) {
-      // Ignora erro de armazenamento
-    }
+    try { localStorage.setItem("egg_a_bordo_recorde", String(recorde)); } catch(e){}
   }
 
   if (venceu) {
     tituloSobreposto.textContent = "Parabéns! Viagem Concluída!";
-    descricaoSobreposta.innerHTML =
-      `Você completou os 10 trechos e fez <strong>${pontosFinais} pontos</strong>! ` +
-      `Assim como você protegeu o ovo na estrada, lembre-se de usar senhas fortes e não expor dados pessoais na internet.`;
-    mensagemDica.innerHTML = "<strong>Vitória!</strong> Você dominou a estrada e as dicas de segurança digital.";
+    descricaoSobreposta.innerHTML = `Você fez <strong>${pontosFinais} pontos</strong> e coletou <strong>🪙 ${moedas} moedas</strong>! (Total: 🪙 ${moedasTotais})`;
+    mensagemDica.innerHTML = "<strong>Vitória!</strong> Viagem concluída com sucesso!";
   } else {
     tituloSobreposto.textContent = "Ops! O ovo perdeu o equilíbrio!";
-    descricaoSobreposta.innerHTML =
-      `Você alcançou o trecho <strong>${trechoAtual} de 10</strong> com <strong>${pontosFinais} pontos</strong>. ` +
-      `Dica: free nos buracos e quebra-molas, ou pegue o <strong>Escudo de Gelo</strong> (como a verificação em duas etapas) para não cair!`;
-    mensagemDica.innerHTML = "<strong>Por que caiu?</strong> Passar rápido demais sem frear ou sem escudo desestabiliza o ovo.";
+    descricaoSobreposta.innerHTML = `Você fez <strong>${pontosFinais} pontos</strong> e guardou <strong>🪙 ${moedas} moedas</strong>.`;
+    mensagemDica.innerHTML = "<strong>Dica:</strong> Use o freio nos quebra-molas e buracos!";
   }
 
   botaoIniciar.textContent = "Jogar Novamente";
   telaSobreposta.classList.remove("escondido");
   notificarAlturaPortal();
+  montarMenuLoja();
 
-  // Envia o resultado final para o portal da escola
   window.parent.postMessage(
     {
       type: "vrgame:finish",
       score: pontosFinais,
       maxScore: maximoPontos,
       timeMs: tempoEmMs,
-      detail: { jogo: "egg-a-bordo" }
+      detail: { jogo: "egg-a-bordo", moedasColetadas: moedas }
     },
     "*"
   );
 }
 
-// Atualiza textos e barras na interface
 function atualizarPainel() {
   textoTrecho.textContent = `${trechoAtual} / ${totalTrechos}`;
-  textoPontos.textContent = Math.round(pontos);
+  textoPontos.textContent = `${Math.round(pontos)} (🪙${moedas})`;
 
   const porcentagem = Math.max(0, Math.min(100, equilibrio));
   barraEquilibrio.style.width = `${porcentagem}%`;
 
-  if (porcentagem > 55) {
-    barraEquilibrio.style.backgroundColor = "#22c55e";
-  } else if (porcentagem > 25) {
-    barraEquilibrio.style.backgroundColor = "#eab308";
-  } else {
-    barraEquilibrio.style.backgroundColor = "#ef4444";
-  }
+  if (porcentagem > 55) barraEquilibrio.style.backgroundColor = "#ec4899";
+  else if (porcentagem > 25) barraEquilibrio.style.backgroundColor = "#eab308";
+  else barraEquilibrio.style.backgroundColor = "#ef4444";
 
   if (tempoGelo > 0) {
     avisoGelo.textContent = `Escudo de Gelo: ${tempoGelo.toFixed(1)}s`;
@@ -245,18 +281,13 @@ function atualizarPainel() {
   }
 }
 
-// Atualiza a física e as regras do jogo a cada quadro
 function atualizar(dt) {
-  // Velocidade mínima sobe aos poucos conforme o trecho avança
   const velocidadeMinima = 110 + trechoAtual * 10;
   const velocidadeMaxima = 320 + trechoAtual * 15;
 
-  if (acelerando) {
-    velocidade += 240 * dt;
-  } else if (freando) {
-    velocidade -= 320 * dt;
-  } else {
-    // Retorna suavemente para a velocidade de cruzeiro
+  if (acelerando) velocidade += 240 * dt;
+  else if (freando) velocidade -= 320 * dt;
+  else {
     const cruzeiro = 160 + trechoAtual * 12;
     velocidade += (cruzeiro - velocidade) * 1.5 * dt;
   }
@@ -265,85 +296,75 @@ function atualizar(dt) {
   distancia += velocidade * dt;
   pontos += (velocidade * dt) * 0.15;
 
-  // Atualiza o trecho atual (1 a 10)
   const novoTrecho = Math.min(totalTrechos, Math.floor(distancia / tamanhoTrecho) + 1);
   if (novoTrecho > trechoAtual) {
     trechoAtual = novoTrecho;
-    pontos += 50; // Bônus por completar o trecho
-    mensagemDica.innerHTML = `<strong>Trecho ${trechoAtual} alcançado!</strong> A estrada ficou um pouco mais rápida. Mantenha o foco!`;
+    pontos += 50;
+    mensagemDica.innerHTML = `<strong>Trecho ${trechoAtual}!</strong> A estrada ficou mais rápida.`;
   }
 
-  // Verifica se chegou ao final dos 10 trechos
   if (distancia >= totalTrechos * tamanhoTrecho) {
     pontos += 200;
     finalizarJogo(true);
     return;
   }
 
-  // Reduz o tempo do escudo de gelo
-  if (tempoGelo > 0) {
-    tempoGelo = Math.max(0, tempoGelo - dt);
-  }
+  if (tempoGelo > 0) tempoGelo = Math.max(0, tempoGelo - dt);
 
-  // Calcula a inclinação da carroça na pista
   const posCarrocaX = distancia + 160;
   const yTraseira = alturaChao(posCarrocaX - 24);
   const yDianteira = alturaChao(posCarrocaX + 24);
   const inclinacaoPista = (yDianteira - yTraseira) / 48;
 
-  // Verifica coleta de gelo e passagem por obstáculos
   for (let i = 0; i < elementosPista.length; i++) {
     const item = elementosPista[i];
 
-    // Coleta do cristal de gelo
     if (item.tipo === "gelo" && !item.coletado) {
       if (Math.abs(item.x - posCarrocaX) < 42) {
         item.coletado = true;
-        tempoGelo = 5.5; // 5.5 segundos de imunidade
+        tempoGelo = 5.5;
         equilibrio = Math.min(100, equilibrio + 25);
         pontos += 40;
-
         const dica = dicasEducativas[indiceDica % dicasEducativas.length];
         indiceDica++;
         mensagemDica.innerHTML = `<strong>+40 pts!</strong> ${dica}`;
       }
     }
 
-    // Recompensa ao superar um obstáculo sem cair
-    if (item.tipo !== "gelo" && !item.superado && item.x + item.largura < posCarrocaX - 30) {
+    if (item.tipo === "moeda" && !item.coletado) {
+      if (Math.abs(item.x - posCarrocaX) < 38) {
+        item.coletado = true;
+        moedas += 1;
+        pontos += 30;
+        mensagemDica.innerHTML = "<strong>+🪙 1 Moeda!</strong> Guardada para comprar veículos.";
+      }
+    }
+
+    if (item.tipo !== "gelo" && item.tipo !== "moeda" && !item.superado && item.x + item.largura < posCarrocaX - 30) {
       item.superado = true;
       pontos += 25;
-      if (tempoGelo <= 0) {
-        mensagemDica.innerHTML = "<strong>Bom controle (+25 pts)!</strong> Reduzir antes do obstáculo mantém seus dados — e o ovo — seguros.";
-      }
     }
   }
 
-  // Efeito dos obstáculos no equilíbrio do ovo
   const passandoObstaculo = Math.abs(inclinacaoPista) > 0.22;
 
   if (tempoGelo > 0) {
-    // Com o escudo de gelo, o ovo fica estável e recupera equilíbrio
     equilibrio = Math.min(100, equilibrio + 18 * dt);
     inclinacaoOvo *= 0.85;
   } else if (passandoObstaculo) {
-    // Se passar rápido demais em quebra-molas, buracos ou montanhas, perde equilíbrio
     if (velocidade > 175) {
       const impacto = (velocidade - 165) * Math.abs(inclinacaoPista) * 1.45;
       equilibrio -= impacto * dt;
       inclinacaoOvo = inclinacaoPista * 1.6;
     } else {
-      // Passando devagar, balança só um pouco
       equilibrio -= 8 * dt;
       inclinacaoOvo = inclinacaoPista * 0.8;
     }
   } else {
-    // Na estrada reta, o jogador recupera equilíbrio aos poucos
     equilibrio = Math.min(100, equilibrio + 10 * dt);
     inclinacaoOvo += (inclinacaoPista - inclinacaoOvo) * 6 * dt;
   }
 
-  // Se o equilíbrio zerar, o ovo cai e o jogo termina
   if (equilibrio <= 0) {
     equilibrio = 0;
     atualizarPainel();
@@ -354,8 +375,232 @@ function atualizar(dt) {
   atualizarPainel();
 }
 
-// Desenha o cenário de primavera, a estrada, os obstáculos, a carroça e o ovo
 function desenhar() {
   const escuro = document.body.classList.contains("tema-escuro");
 
-  // Céu de primavera (
+  ctx.fillStyle = escuro ? "#18181b" : "#fbcfe8";
+  ctx.fillRect(0, 0, tela.width, tela.height);
+
+  ctx.fillStyle = escuro ? "#f472b6" : "#f43f5e";
+  ctx.beginPath();
+  ctx.arc(690, 65, 32, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.fillStyle = escuro ? "#27272a" : "#f9a8d4";
+  ctx.beginPath();
+  ctx.moveTo(0, 290);
+  for (let x = 0; x <= tela.width; x += 40) {
+    const deslocamento = prefereMenosAnimacao ? 0 : distancia * 0.15;
+    const yMontanha = 175 + Math.sin((x + deslocamento) * 0.008) * 45;
+    ctx.lineTo(x, yMontanha);
+  }
+  ctx.lineTo(tela.width, 360);
+  ctx.lineTo(0, 360);
+  ctx.closePath();
+  ctx.fill();
+
+  ctx.fillStyle = escuro ? "#047857" : "#34d399";
+  ctx.beginPath();
+  ctx.moveTo(0, 360);
+  for (let x = 0; x <= tela.width; x += 8) {
+    ctx.lineTo(x, alturaChao(distancia + x));
+  }
+  ctx.lineTo(tela.width, 360);
+  ctx.closePath();
+  ctx.fill();
+
+  ctx.strokeStyle = escuro ? "#b45309" : "#d97706";
+  ctx.lineWidth = 10;
+  ctx.beginPath();
+  for (let x = 0; x <= tela.width; x += 8) {
+    const y = alturaChao(distancia + x) + 4;
+    if (x === 0) ctx.moveTo(x, y);
+    else ctx.lineTo(x, y);
+  }
+  ctx.stroke();
+
+  for (let i = 0; i < floresCenario.length; i++) {
+    const flor = floresCenario[i];
+    const telaX = flor.x - distancia;
+    if (telaX > -20 && telaX < tela.width + 20) {
+      const telaY = alturaChao(flor.x) + 18;
+      ctx.strokeStyle = "#047857";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(telaX, telaY);
+      ctx.lineTo(telaX, telaY + 12);
+      ctx.stroke();
+
+      ctx.fillStyle = flor.cor;
+      ctx.beginPath();
+      ctx.arc(telaX, telaY, flor.tamanho, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
+  for (let i = 0; i < elementosPista.length; i++) {
+    const item = elementosPista[i];
+    const telaX = item.x - distancia;
+    if (telaX < -150 || telaX > tela.width + 150) continue;
+
+    if (item.tipo === "gelo" && !item.coletado) {
+      const telaY = alturaChao(item.x) - 24;
+      ctx.fillStyle = "#38bdf8";
+      ctx.strokeStyle = "#ffffff";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(telaX, telaY - 14);
+      ctx.lineTo(telaX + 12, telaY);
+      ctx.lineTo(telaX, telaY + 14);
+      ctx.lineTo(telaX - 12, telaY);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+    } else if (item.tipo === "moeda" && !item.coletado) {
+      const telaY = alturaChao(item.x) - 20;
+      ctx.fillStyle = "#facc15";
+      ctx.strokeStyle = "#ca8a04";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(telaX, telaY, 11, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = "#713f12";
+      ctx.font = "bold 12px sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("$", telaX, telaY + 4);
+    } else if (item.tipo !== "gelo" && item.tipo !== "moeda") {
+      const placaX = telaX - 25;
+      const placaY = alturaChao(item.x - 25) - 34;
+      ctx.fillStyle = "#f472b6";
+      ctx.fillRect(placaX - 10, placaY - 12, 20, 18);
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "bold 12px sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("!", placaX, placaY + 1);
+    }
+  }
+
+  const carrocaTelaX = 160;
+  const mundoX = distancia + carrocaTelaX;
+  const carrocaTelaY = alturaChao(mundoX) - 14;
+  const angulo = Math.atan2(alturaChao(mundoX + 20) - alturaChao(mundoX - 20), 40);
+
+  ctx.save();
+  ctx.translate(carrocaTelaX, carrocaTelaY);
+  ctx.rotate(angulo);
+
+  // Desenha o veículo escolhido (Carroça, Carro, Caminhão ou Ônibus)
+  if (veiculoAtual === "carro") {
+    ctx.fillStyle = "#ec4899";
+    ctx.fillRect(-35, -24, 70, 22);
+    ctx.fillStyle = "#db2777";
+    ctx.fillRect(-20, -36, 40, 14);
+  } else if (veiculoAtual === "caminhao") {
+    ctx.fillStyle = "#be185d";
+    ctx.fillRect(-42, -28, 84, 26);
+    ctx.fillStyle = "#831843";
+    ctx.fillRect(15, -36, 25, 14);
+  } else if (veiculoAtual === "onibus") {
+    ctx.fillStyle = "#f472b6";
+    ctx.fillRect(-50, -30, 100, 28);
+  } else {
+    // Carroça padrão rosa
+    ctx.fillStyle = "#db2777";
+    ctx.fillRect(-32, -20, 64, 18);
+    ctx.strokeStyle = "#831843";
+    ctx.lineWidth = 2;
+    ctx.strokeRect(-32, -20, 64, 18);
+  }
+
+  // Ovo e escudo
+  ctx.save();
+  ctx.translate(0, veiculoAtual === "onibus" ? -30 : -22);
+  ctx.rotate(inclinacaoOvo * 0.55);
+
+  ctx.fillStyle = "#fef3c7";
+  ctx.strokeStyle = "#d97706";
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.ellipse(0, -14, 11, 15, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+
+  if (tempoGelo > 0) {
+    ctx.strokeStyle = "#38bdf8";
+    ctx.fillStyle = "rgba(56, 189, 248, 0.28)";
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.arc(0, -14, 23, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+  }
+  ctx.restore();
+
+  // Rodas
+  ctx.fillStyle = "#27272a";
+  ctx.beginPath();
+  ctx.arc(-20, 4, 10, 0, Math.PI * 2);
+  ctx.arc(20, 4, 10, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.restore();
+}
+
+function loopPrincipal(tempoAtual) {
+  if (!jogando) return;
+  const dt = Math.min(0.05, (tempoAtual - ultimoTempo) / 1000);
+  ultimoTempo = tempoAtual;
+  atualizar(dt);
+  desenhar();
+  if (jogando) requestAnimationFrame(loopPrincipal);
+}
+
+botaoIniciar.addEventListener("click", iniciarJogo);
+
+function configurarBotaoControle(botao, aoPressionar, aoSoltar) {
+  botao.addEventListener("pointerdown", (e) => { e.preventDefault(); botao.classList.add("pressionado"); aoPressionar(); });
+  botao.addEventListener("pointerup", () => { botao.classList.remove("pressionado"); aoSoltar(); });
+  botao.addEventListener("pointerleave", () => { botao.classList.remove("pressionado"); aoSoltar(); });
+  botao.addEventListener("pointercancel", () => { botao.classList.remove("pressionado"); aoSoltar(); });
+}
+
+configurarBotaoControle(botaoFrear, () => { freando = true; }, () => { freando = false; });
+configurarBotaoControle(botaoAcelerar, () => { acelerando = true; }, () => { acelerando = false; });
+
+window.addEventListener("keydown", (e) => {
+  if (e.key === "ArrowRight" || e.key === "d" || e.key === "D") { acelerando = true; botaoAcelerar.classList.add("pressionado"); }
+  if (e.key === "ArrowLeft" || e.key === "a" || e.key === "A") { freando = true; botaoFrear.classList.add("pressionado"); }
+});
+
+window.addEventListener("keyup", (e) => {
+  if (e.key === "ArrowRight" || e.key === "d" || e.key === "D") { acelerando = false; botaoAcelerar.classList.remove("pressionado"); }
+  if (e.key === "ArrowLeft" || e.key === "a" || e.key === "A") { freando = false; botaoFrear.classList.remove("pressionado"); }
+});
+
+function notificarAlturaPortal() {
+  const altura = document.documentElement.scrollHeight;
+  window.parent.postMessage({ type: "vrgame:resize", height: altura }, "*");
+}
+
+window.addEventListener("message", (evento) => {
+  const dados = evento.data;
+  if (!dados || typeof dados !== "object") return;
+  if (dados.type === "vrgame:theme") {
+    const temaEscuro = dados.theme === "dark" || dados.dark === true;
+    document.body.classList.toggle("tema-escuro", temaEscuro);
+    desenhar();
+  }
+  if (dados.type === "vrgame:fullscreen") {
+    setTimeout(notificarAlturaPortal, 100);
+  }
+});
+
+window.addEventListener("resize", notificarAlturaPortal);
+
+gerarFlores();
+gerarPista();
+desenhar();
+montarMenuLoja();
+window.parent.postMessage({ type: "vrgame:ready" }, "*");
+notificarAlturaPortal();
