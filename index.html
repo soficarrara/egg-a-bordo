@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Egg a Bordo</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="container">
+    <!-- Cabeçalho com placar, trecho atual e recorde -->
+    <header class="topo">
+      <h1>Egg a Bordo</h1>
+      <div class="painel-info">
+        <span class="etiqueta">Trecho: <strong id="texto-trecho">1 / 10</strong></span>
+        <span class="etiqueta">Pontos: <strong id="texto-pontos">0</strong></span>
+        <span class="etiqueta">Recorde: <strong id="texto-recorde">0</strong></span>
+      </div>
+    </header>
+
+    <!-- Barra que mostra o equilíbrio do ovo e o escudo de gelo -->
+    <section class="barra-status" aria-label="Status do ovo">
+      <div class="grupo-medidor">
+        <span>Equilíbrio do Ovo:</span>
+        <div class="fundo-medidor">
+          <div id="barra-equilibrio" class="preenchimento-equilibrio"></div>
+        </div>
+      </div>
+      <div id="aviso-gelo" class="selo-gelo">Escudo de Gelo: Desativado</div>
+    </section>
+
+    <!-- Área principal onde o jogo é desenhado -->
+    <section class="area-jogo">
+      <canvas id="tela-jogo" width="800" height="360" aria-label="Estrada de primavera com a carroça e o ovo"></canvas>
+
+      <!-- Mensagem educativa curta durante a partida -->
+      <div id="mensagem-dica" class="caixa-dica" role="status" aria-live="polite">
+        Pressione <strong>Iniciar Viagem</strong> para guiar o ovo pelas montanhas!
+      </div>
+
+      <!-- Tela inicial e tela de fim de jogo sobrepostas -->
+      <div id="tela-sobreposta" class="sobreposicao">
+        <h2 id="titulo-sobreposto">Egg a Bordo</h2>
+        <p id="descricao-sobreposta">
+          Guie a carroça pela estrada de primavera sem deixar o ovo perder o equilíbrio.
+          Use <strong>Frear</strong> nos quebra-molas e buracos, e <strong>Acelerar</strong> nas subidas!
+          Pegue os cristais de gelo para proteger o ovo e aprender dicas de segurança digital.
+        </p>
+        <button id="botao-iniciar" class="botao-principal" type="button">Iniciar Viagem</button>
+      </div>
+    </section>
+
+    <!-- Controles grandes (mínimo 44px) para computador e celular -->
+    <section class="controles" aria-label="Controles da carroça">
+      <button id="botao-frear" class="botao-acao botao-frear" type="button">
+        Frear / Equilibrar (←)
+      </button>
+      <button id="botao-acelerar" class="botao-acao botao-acelerar" type="button">
+        Acelerar (→)
+      </button>
+    </section>
+  </main>
+
+  <script src="game.js"></script>
+</body>
+</html>

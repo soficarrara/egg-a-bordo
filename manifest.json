@@ -1,0 +1,16 @@
+{
+  "slug": "egg-a-bordo",
+  "title": "Egg a Bordo",
+  "author": "Sofia",
+  "authorClass": "8º ano B",
+  "discipline": "Educação Digital",
+  "grades": ["8º ano"],
+  "tags": ["educacao-digital", "seguranca-digital", "senhas", "dados-pessoais", "equilibrio"],
+  "description": "Guie uma carroça com um ovo frágil por montanhas, quebra-molas e buracos na primavera enquanto aprende a proteger senhas e dados pessoais com o escudo de gelo.",
+  "instructions": "Use os botões Frear e Acelerar (ou as setas esquerda e direita do teclado) para manter o equilíbrio do ovo nos obstáculos e colete os cristais de gelo para ganhar proteção e dicas de segurança digital.",
+  "duration": "2-4 min",
+  "version": "1.0.0",
+  "entry": "index.html",
+  "cover": "cover.svg",
+  "createdAt": "2026-11-30"
+}
