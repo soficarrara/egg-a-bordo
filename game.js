@@ -18,12 +18,12 @@ const botaoAcelerar = document.getElementById("botao-acelerar");
 
 const prefereMenosAnimacao = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-const dicasEducativas = [
-  "Escudo de Gelo ativado! Senhas fortes misturam letras, números e símbolos.",
-  "Boa! Nunca compartilhe sua senha com amigos ou em chats públicos.",
-  "Gelo coletado! A verificação em duas etapas protege seu perfil como um escudo extra.",
-  "Excelente! Evite usar datas de nascimento ou sequências óbvias como '123456'.",
-  "Proteção máxima! Use senhas diferentes para cada site ou aplicativo."
+const mensagensDiversao = [
+  "Escudo de gelo ativado! Proteção total na pista.",
+  "Isso aí! Continue equilibrando o ovo com precisão.",
+  "Excelente reflexo! O carrinho está firme nas curvas.",
+  "Muito bem! Mantenha o ritmo para bater seu recorde.",
+  "Impressionante! Domínio total sobre as montanhas."
 ];
 
 const totalTrechos = 10;
@@ -36,7 +36,6 @@ let distancia = 0;
 let velocidade = 130;
 let equilibrio = 100;
 
-// Física do ovo (oscilação tipo pêndulo dentro da carroça)
 let anguloOvo = 0;
 let velocidadeAngularOvo = 0;
 
@@ -46,7 +45,7 @@ let recorde = 0;
 let moedas = 0;
 let moedasTotais = 0;
 let trechoAtual = 1;
-let indiceDica = 0;
+let indiceMensagem = 0;
 
 let veiculoAtual = "carroca";
 let veiculosDesbloqueados = { carroca: true, carro: false, caminhao: false, onibus: false };
@@ -77,7 +76,7 @@ try {
 
 function gerarFlores() {
   floresCenario = [];
-  const coresFlores = ["#db2777", "#f43f5e", "#f59e0b", "#a855f7", "#ffffff"];
+  const coresFlores = ["#facc15", "#f43f5e", "#ffffff", "#38bdf8", "#fb923c"];
   for (let i = 0; i < 50; i++) {
     floresCenario.push({
       x: i * 200 + Math.random() * 100,
@@ -107,7 +106,8 @@ function gerarPista() {
         superado: false
       });
 
-      if (i % 2 === 0) {
+      // Menos gelos na pista (aparece apenas a cada 3 obstáculos)
+      if (i % 3 === 0) {
         elementosPista.push({
           x: posX - 110,
           tipo: "gelo",
@@ -117,6 +117,7 @@ function gerarPista() {
         });
       }
 
+      // Moedas de ouro bem distribuídas
       elementosPista.push({
         x: posX - 55,
         tipo: "moeda",
@@ -128,7 +129,6 @@ function gerarPista() {
   }
 }
 
-// Terreno com montanhas maiores e mais expressivas
 function alturaChao(x) {
   const base = 280;
   const ondaMontanha = Math.sin(x * 0.0035) * 28;
@@ -146,7 +146,7 @@ function alturaChao(x) {
       const fator = Math.cos((dist / metade) * (Math.PI / 2));
       if (item.tipo === "quebra-mola") extra -= fator * 24;
       else if (item.tipo === "buraco") extra += fator * 28;
-      else if (item.tipo === "montanha") extra -= fator * 75; // Montanha grande e desafiadora
+      else if (item.tipo === "montanha") extra -= fator * 75;
     }
   }
   return base + ondaMontanha + extra;
@@ -165,13 +165,13 @@ function iniciarJogo() {
   pontos = 0;
   moedas = 0;
   trechoAtual = 1;
-  indiceDica = 0;
+  indiceMensagem = 0;
 
   gerarFlores();
   gerarPista();
   atualizarPainel();
 
-  mensagemDica.innerHTML = "<strong>Egg a Bordo:</strong> Conquiste as montanhas grandes e colete moedas!";
+  mensagemDica.innerHTML = "<strong>Egg a Bordo:</strong> Curta o dia ensolarado e colete muitas moedas!";
   telaSobreposta.classList.add("escondido");
   notificarAlturaPortal();
 
@@ -183,12 +183,12 @@ function montarMenuLoja() {
   
   descricaoSobreposta.innerHTML = `
     <div style="margin-bottom: 6px;">Moedas disponíveis: <strong style="color: #facc15;">🪙 ${moedasTotais}</strong></div>
-    <div style="font-size: 0.85rem; margin-bottom: 10px;">Escolha seu veículo para encarar as montanhas:</div>
+    <div style="font-size: 0.85rem; margin-bottom: 10px;">Escolha seu veículo vermelho de verão:</div>
     <div id="botoes-loja" style="display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; margin-bottom: 8px;">
-      <button data-veiculo="carroca" class="btn-veiculo" style="padding:6px 10px; font-size:0.8rem; border-radius:8px; border:none; cursor:pointer; background:${veiculoAtual==='carroca'?'#db2777':'#52525b'}; color:#fff;">Carroça</button>
-      <button data-veiculo="carro" class="btn-veiculo" style="padding:6px 10px; font-size:0.8rem; border-radius:8px; border:none; cursor:pointer; background:${veiculosDesbloqueados.carro?(veiculoAtual==='carro'?'#db2777':'#52525b'):'#3f3f46'}; color:#fff;">Carro (🪙30)</button>
-      <button data-veiculo="caminhao" class="btn-veiculo" style="padding:6px 10px; font-size:0.8rem; border-radius:8px; border:none; cursor:pointer; background:${veiculosDesbloqueados.caminhao?(veiculoAtual==='caminhao'?'#db2777':'#52525b'):'#3f3f46'}; color:#fff;">Caminhão (🪙60)</button>
-      <button data-veiculo="onibus" class="btn-veiculo" style="padding:6px 10px; font-size:0.8rem; border-radius:8px; border:none; cursor:pointer; background:${veiculosDesbloqueados.onibus?(veiculoAtual==='onibus'?'#db2777':'#52525b'):'#3f3f46'}; color:#fff;">Ônibus (🪙100)</button>
+      <button data-veiculo="carroca" class="btn-veiculo" style="padding:6px 10px; font-size:0.8rem; border-radius:8px; border:none; cursor:pointer; background:${veiculoAtual==='carroca'?'#ef4444':'#52525b'}; color:#fff;">Carrinho Vermelho</button>
+      <button data-veiculo="carro" class="btn-veiculo" style="padding:6px 10px; font-size:0.8rem; border-radius:8px; border:none; cursor:pointer; background:${veiculosDesbloqueados.carro?(veiculoAtual==='carro'?'#ef4444':'#52525b'):'#3f3f46'}; color:#fff;">Carro Esportivo (🪙30)</button>
+      <button data-veiculo="caminhao" class="btn-veiculo" style="padding:6px 10px; font-size:0.8rem; border-radius:8px; border:none; cursor:pointer; background:${veiculosDesbloqueados.caminhao?(veiculoAtual==='caminhao'?'#ef4444':'#52525b'):'#3f3f46'}; color:#fff;">Caminhão (🪙60)</button>
+      <button data-veiculo="onibus" class="btn-veiculo" style="padding:6px 10px; font-size:0.8rem; border-radius:8px; border:none; cursor:pointer; background:${veiculosDesbloqueados.onibus?(veiculoAtual==='onibus'?'#ef4444':'#52525b'):'#3f3f46'}; color:#fff;">Ônibus (🪙100)</button>
     </div>
   `;
 
@@ -244,11 +244,11 @@ function finalizarJogo(venceu) {
   if (venceu) {
     tituloSobreposto.textContent = "Parabéns! Viagem Concluída!";
     descricaoSobreposta.innerHTML = `Você fez <strong>${pontosFinais} pontos</strong> e coletou <strong>🪙 ${moedas} moedas</strong>! (Total: 🪙 ${moedasTotais})`;
-    mensagemDica.innerHTML = "<strong>Vitória!</strong> Viagem concluída com sucesso!";
+    mensagemDica.innerHTML = "<strong>Vitória!</strong> Passeio ensolarado concluído com sucesso!";
   } else {
     tituloSobreposto.textContent = "Ops! O ovo perdeu o equilíbrio!";
     descricaoSobreposta.innerHTML = `Você fez <strong>${pontosFinais} pontos</strong> e guardou <strong>🪙 ${moedas} moedas</strong>.`;
-    mensagemDica.innerHTML = "<strong>Dica:</strong> Use o freio nas subidas e descidas íngremes!";
+    mensagemDica.innerHTML = "<strong>Dica:</strong> Use o freio nas descidas íngremes!";
   }
 
   botaoIniciar.textContent = "Jogar Novamente";
@@ -275,7 +275,7 @@ function atualizarPainel() {
   const porcentagem = Math.max(0, Math.min(100, equilibrio));
   barraEquilibrio.style.width = `${porcentagem}%`;
 
-  if (porcentagem > 55) barraEquilibrio.style.backgroundColor = "#ec4899";
+  if (porcentagem > 55) barraEquilibrio.style.backgroundColor = "#22c55e";
   else if (porcentagem > 25) barraEquilibrio.style.backgroundColor = "#eab308";
   else barraEquilibrio.style.backgroundColor = "#ef4444";
 
@@ -307,7 +307,7 @@ function atualizar(dt) {
   if (novoTrecho > trechoAtual) {
     trechoAtual = novoTrecho;
     pontos += 50;
-    mensagemDica.innerHTML = `<strong>Trecho ${trechoAtual}!</strong> As montanhas estão mais intensas.`;
+    mensagemDica.innerHTML = `<strong>Trecho ${trechoAtual}!</strong> O sol brilha forte e a pista acelera.`;
   }
 
   if (distancia >= totalTrechos * tamanhoTrecho) {
@@ -323,7 +323,6 @@ function atualizar(dt) {
   const yDianteira = alturaChao(posCarrocaX + 24);
   const inclinacaoPista = (yDianteira - yTraseira) / 48;
 
-  // Física realista do ovo balançando dentro do carrinho (Pêndulo)
   const aceleracaoCarroca = (acelerando ? 1 : 0) - (freando ? 1 : 0);
   const forcaRestauradora = -anguloOvo * 18 - velocidadeAngularOvo * 3.5;
   const forcaInclinacao = -inclinacaoPista * 12 - aceleracaoCarroca * 4;
@@ -340,9 +339,9 @@ function atualizar(dt) {
         tempoGelo = 5.5;
         equilibrio = Math.min(100, equilibrio + 25);
         pontos += 40;
-        const dica = dicasEducativas[indiceDica % dicasEducativas.length];
-        indiceDica++;
-        mensagemDica.innerHTML = `<strong>+40 pts!</strong> ${dica}`;
+        const msg = mensagensDiversao[indiceMensagem % mensagensDiversao.length];
+        indiceMensagem++;
+        mensagemDica.innerHTML = `<strong>+40 pts!</strong> ${msg}`;
       }
     }
 
@@ -351,7 +350,7 @@ function atualizar(dt) {
         item.coletado = true;
         moedas += 1;
         pontos += 30;
-        mensagemDica.innerHTML = "<strong>+🪙 1 Moeda!</strong> Guardada para comprar veículos.";
+        mensagemDica.innerHTML = "<strong>+🪙 1 Moeda!</strong> Guardada na sua carteira.";
       }
     }
 
@@ -365,7 +364,6 @@ function atualizar(dt) {
     equilibrio = Math.min(100, equilibrio + 18 * dt);
     anguloOvo *= 0.8;
   } else {
-    // Se o ovo balançar muito para os lados, o equilíbrio diminui
     const desvio = Math.abs(anguloOvo);
     if (desvio > 0.4) {
       equilibrio -= (desvio - 0.4) * 35 * dt;
@@ -387,16 +385,22 @@ function atualizar(dt) {
 function desenhar() {
   const escuro = document.body.classList.contains("tema-escuro");
 
-  ctx.fillStyle = escuro ? "#18181b" : "#fbcfe8";
+  // Céu azul bem ensolarado de verão
+  ctx.fillStyle = escuro ? "#18181b" : "#38bdf8";
   ctx.fillRect(0, 0, tela.width, tela.height);
 
-  ctx.fillStyle = escuro ? "#f472b6" : "#f43f5e";
+  // Sol radiante de verão
+  ctx.fillStyle = "#facc15";
   ctx.beginPath();
-  ctx.arc(690, 65, 32, 0, Math.PI * 2);
+  ctx.arc(690, 65, 36, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = "rgba(250, 204, 21, 0.35)";
+  ctx.beginPath();
+  ctx.arc(690, 65, 55, 0, Math.PI * 2);
   ctx.fill();
 
-  // Montanhas grandes ao fundo
-  ctx.fillStyle = escuro ? "#27272a" : "#f9a8d4";
+  // Montanhas verdes ao fundo
+  ctx.fillStyle = escuro ? "#14532d" : "#15803d";
   ctx.beginPath();
   ctx.moveTo(0, 290);
   for (let x = 0; x <= tela.width; x += 35) {
@@ -409,8 +413,8 @@ function desenhar() {
   ctx.closePath();
   ctx.fill();
 
-  // Estrada de grama com montanhas maiores
-  ctx.fillStyle = escuro ? "#047857" : "#34d399";
+  // Estrada de grama verde vibrante
+  ctx.fillStyle = escuro ? "#166534" : "#22c55e";
   ctx.beginPath();
   ctx.moveTo(0, 360);
   for (let x = 0; x <= tela.width; x += 8) {
@@ -420,7 +424,8 @@ function desenhar() {
   ctx.closePath();
   ctx.fill();
 
-  ctx.strokeStyle = escuro ? "#b45309" : "#d97706";
+  // Pista de terra marrom
+  ctx.strokeStyle = escuro ? "#92400e" : "#b45309";
   ctx.lineWidth = 10;
   ctx.beginPath();
   for (let x = 0; x <= tela.width; x += 8) {
@@ -430,12 +435,13 @@ function desenhar() {
   }
   ctx.stroke();
 
+  // Flores coloridas de verão na grama
   for (let i = 0; i < floresCenario.length; i++) {
     const flor = floresCenario[i];
     const telaX = flor.x - distancia;
     if (telaX > -20 && telaX < tela.width + 20) {
       const telaY = alturaChao(flor.x) + 18;
-      ctx.strokeStyle = "#047857";
+      ctx.strokeStyle = "#14532d";
       ctx.lineWidth = 2;
       ctx.beginPath();
       ctx.moveTo(telaX, telaY);
@@ -449,6 +455,7 @@ function desenhar() {
     }
   }
 
+  // Itens na pista (gelos, moedas e placas)
   for (let i = 0; i < elementosPista.length; i++) {
     const item = elementosPista[i];
     const telaX = item.x - distancia;
@@ -483,9 +490,9 @@ function desenhar() {
     } else if (item.tipo !== "gelo" && item.tipo !== "moeda") {
       const placaX = telaX - 25;
       const placaY = alturaChao(item.x - 25) - 34;
-      ctx.fillStyle = "#f472b6";
+      ctx.fillStyle = "#eab308";
       ctx.fillRect(placaX - 10, placaY - 12, 20, 18);
-      ctx.fillStyle = "#ffffff";
+      ctx.fillStyle = "#713f12";
       ctx.font = "bold 12px sans-serif";
       ctx.textAlign = "center";
       ctx.fillText("!", placaX, placaY + 1);
@@ -501,28 +508,30 @@ function desenhar() {
   ctx.translate(carrocaTelaX, carrocaTelaY);
   ctx.rotate(anguloPista);
 
+  // Veículo principal na cor VERMELHA de verão
   if (veiculoAtual === "carro") {
-    ctx.fillStyle = "#ec4899";
+    ctx.fillStyle = "#ef4444";
     ctx.fillRect(-35, -24, 70, 22);
-    ctx.fillStyle = "#db2777";
+    ctx.fillStyle = "#dc2626";
     ctx.fillRect(-20, -36, 40, 14);
   } else if (veiculoAtual === "caminhao") {
-    ctx.fillStyle = "#be185d";
+    ctx.fillStyle = "#dc2626";
     ctx.fillRect(-42, -28, 84, 26);
-    ctx.fillStyle = "#831843";
+    ctx.fillStyle = "#991b1b";
     ctx.fillRect(15, -36, 25, 14);
   } else if (veiculoAtual === "onibus") {
-    ctx.fillStyle = "#f472b6";
+    ctx.fillStyle = "#ef4444";
     ctx.fillRect(-50, -30, 100, 28);
   } else {
-    ctx.fillStyle = "#db2777";
+    // Carrinho vermelho padrão
+    ctx.fillStyle = "#ef4444";
     ctx.fillRect(-32, -20, 64, 18);
-    ctx.strokeStyle = "#831843";
+    ctx.strokeStyle = "#991b1b";
     ctx.lineWidth = 2;
     ctx.strokeRect(-32, -20, 64, 18);
   }
 
-  // Ovo balançando de forma independente com a física de pêndulo
+  // Ovo balançando com física de pêndulo
   ctx.save();
   ctx.translate(0, veiculoAtual === "onibus" ? -30 : -22);
   ctx.rotate(anguloOvo);
@@ -546,7 +555,8 @@ function desenhar() {
   }
   ctx.restore();
 
-  ctx.fillStyle = "#27272a";
+  // Rodas pretas
+  ctx.fillStyle = "#18181b";
   ctx.beginPath();
   ctx.arc(-20, 4, 10, 0, Math.PI * 2);
   ctx.arc(20, 4, 10, 0, Math.PI * 2);

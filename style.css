@@ -1,14 +1,14 @@
 :root {
-  --cor-fundo: #fdf2f8;
+  --cor-fundo: #fefce8;
   --cor-cartao: #ffffff;
-  --cor-texto: #831843;
-  --cor-borda: #fbcfe8;
-  --cor-primaria: #db2777;
-  --cor-primaria-hover: #be185d;
-  --cor-frear: #f97316;
-  --cor-acelerar: #0284c7;
-  --cor-dica-fundo: #fce7f3;
-  --cor-dica-borda: #f472b6;
+  --cor-texto: #713f12;
+  --cor-borda: #fde047;
+  --cor-primaria: #eab308;
+  --cor-primaria-hover: #ca8a04;
+  --cor-frear: #ef4444;
+  --cor-acelerar: #3b82f6;
+  --cor-dica-fundo: #fef9c3;
+  --cor-dica-borda: #facc15;
   --cor-gelo: #0ea5e9;
   --cor-moeda: #eab308;
 }
@@ -16,12 +16,12 @@
 body.tema-escuro {
   --cor-fundo: #18181b;
   --cor-cartao: #27272a;
-  --cor-texto: #f472b6;
+  --cor-texto: #fde047;
   --cor-borda: #52525b;
-  --cor-primaria: #ec4899;
-  --cor-primaria-hover: #db2777;
-  --cor-frear: #fb923c;
-  --cor-acelerar: #38bdf8;
+  --cor-primaria: #facc15;
+  --cor-primaria-hover: #eab308;
+  --cor-frear: #f87171;
+  --cor-acelerar: #60a5fa;
   --cor-dica-fundo: #3f3f46;
   --cor-dica-borda: #71717a;
   --cor-gelo: #38bdf8;
@@ -66,7 +66,7 @@ body {
 
 .topo h1 {
   font-size: 1.4rem;
-  color: var(--cor-primaria);
+  color: #ca8a04;
 }
 
 .painel-info {
@@ -112,7 +112,7 @@ body {
 .preenchimento-equilibrio {
   width: 100%;
   height: 100%;
-  background-color: #ec4899;
+  background-color: #22c55e;
   transition: width 0.1s linear, background-color 0.2s;
 }
 
@@ -143,7 +143,7 @@ canvas {
   display: block;
   width: 100%;
   height: auto;
-  background-color: #fbcfe8;
+  background-color: #38bdf8;
 }
 
 .caixa-dica {
@@ -176,7 +176,7 @@ canvas {
 
 .sobreposicao h2 {
   font-size: 1.6rem;
-  color: #f472b6;
+  color: #facc15;
 }
 
 .sobreposicao p {
@@ -206,12 +206,12 @@ canvas {
 }
 
 .botao-principal {
-  background-color: var(--cor-primaria);
+  background-color: #ca8a04;
   min-width: 200px;
 }
 
 .botao-principal:hover {
-  background-color: var(--cor-primaria-hover);
+  background-color: #a16207;
 }
 
 .botao-frear {
